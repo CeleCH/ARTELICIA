@@ -1,0 +1,16 @@
+{
+  "name": "ARTELICIA POS",
+  "short_name": "ARTELICIA",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#8a5a2b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

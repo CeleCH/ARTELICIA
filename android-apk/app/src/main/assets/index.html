@@ -1,0 +1,1768 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8a5a2b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ARTELICIA POS">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>ARTELICIA | Punto de Venta Offline</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fbfaf7;
+      --bg-2: #f1eadf;
+      --panel: rgba(255, 255, 255, 0.86);
+      --panel-solid: #ffffff;
+      --text: #221713;
+      --muted: #776b63;
+      --line: rgba(80, 54, 35, 0.14);
+      --coffee: #7a4b25;
+      --coffee-2: #5d351b;
+      --gold: #c79a3b;
+      --gold-soft: #f4dfaa;
+      --rose: #b95d54;
+      --green: #287a52;
+      --green-soft: #e3f4eb;
+      --blue: #256b82;
+      --blue-soft: #e7f3f6;
+      --danger: #b43232;
+      --danger-soft: #fdeaea;
+      --shadow: 0 20px 60px rgba(74, 48, 26, 0.14);
+      --shadow-soft: 0 12px 34px rgba(74, 48, 26, 0.10);
+      --radius: 22px;
+      --radius-sm: 16px;
+      --tap: 48px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #12100f;
+      --bg-2: #211a16;
+      --panel: rgba(33, 29, 25, 0.86);
+      --panel-solid: #211d19;
+      --text: #fff7ed;
+      --muted: #c9b8aa;
+      --line: rgba(255, 239, 217, 0.13);
+      --coffee: #d1a05e;
+      --coffee-2: #f2c978;
+      --gold: #e1b85a;
+      --gold-soft: rgba(225, 184, 90, 0.18);
+      --rose: #f18b80;
+      --green: #7bd6a5;
+      --green-soft: rgba(80, 180, 123, 0.18);
+      --blue: #8bcde0;
+      --blue-soft: rgba(70, 161, 184, 0.16);
+      --danger: #ff8a8a;
+      --danger-soft: rgba(255, 93, 93, 0.14);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.34);
+      --shadow-soft: 0 12px 34px rgba(0, 0, 0, 0.24);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(199, 154, 59, 0.20), transparent 34rem),
+        linear-gradient(135deg, var(--bg), var(--bg-2));
+      letter-spacing: 0;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      min-height: 46px;
+      padding: 0 14px;
+      color: var(--text);
+      background: var(--panel-solid);
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(199, 154, 59, 0.18);
+    }
+
+    .app-shell {
+      width: min(1220px, 100%);
+      margin: 0 auto;
+      padding: 18px 16px 96px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: -18px -16px 16px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      width: min(1220px, 100%);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      color: #fffaf0;
+      background: linear-gradient(145deg, var(--coffee-2), var(--coffee) 52%, var(--gold));
+      box-shadow: var(--shadow-soft);
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.34rem, 4vw, 2rem);
+      line-height: 1;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .clock-card {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      min-width: fit-content;
+      color: var(--muted);
+      font-size: .86rem;
+    }
+
+    .clock-time {
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .mobile-tabs {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: color-mix(in srgb, var(--panel-solid) 90%, transparent);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .tab-button {
+      min-height: 46px;
+      border-radius: 16px;
+      color: var(--muted);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      font-size: .74rem;
+      font-weight: 800;
+      transition: transform .18s ease, background .18s ease, color .18s ease;
+    }
+
+    .tab-button span {
+      font-size: 1.08rem;
+      line-height: 1;
+    }
+
+    .tab-button.active {
+      color: #fff9ea;
+      background: linear-gradient(145deg, var(--coffee), var(--gold));
+      box-shadow: 0 8px 20px rgba(121, 75, 37, 0.24);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .left-stack, .right-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+      animation: rise .36s ease both;
+    }
+
+    .panel-body { padding: 18px; }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 18px 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.15;
+      font-weight: 900;
+    }
+
+    .panel-kicker {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: .84rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      position: relative;
+      min-height: 102px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      background: linear-gradient(145deg, color-mix(in srgb, var(--panel-solid) 92%, var(--gold-soft)), var(--panel-solid));
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      bottom: -35px;
+      width: 95px;
+      height: 95px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--gold) 18%, transparent);
+    }
+
+    .stat-label {
+      position: relative;
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      position: relative;
+      margin: 0;
+      font-size: clamp(1.35rem, 3.2vw, 2.2rem);
+      line-height: 1;
+      font-weight: 950;
+    }
+
+    .stat-note {
+      position: relative;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-wrap input {
+      padding-left: 42px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .product-card {
+      display: grid;
+      gap: 14px;
+      min-height: 188px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      background: var(--panel-solid);
+      box-shadow: 0 8px 24px rgba(74, 48, 26, 0.07);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .product-card:active {
+      transform: scale(.985);
+    }
+
+    .product-card.has-qty {
+      border-color: color-mix(in srgb, var(--gold) 58%, var(--line));
+      box-shadow: 0 14px 34px rgba(199, 154, 59, 0.18);
+    }
+
+    .product-name {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.2;
+      font-weight: 900;
+      word-break: break-word;
+    }
+
+    .product-price {
+      margin: 2px 0 0;
+      color: var(--coffee);
+      font-size: 1.08rem;
+      font-weight: 900;
+    }
+
+    .qty-row {
+      display: grid;
+      grid-template-columns: 58px minmax(64px, 1fr) 58px;
+      align-items: center;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .qty-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      color: var(--text);
+      background: color-mix(in srgb, var(--bg-2) 70%, var(--panel-solid));
+      font-size: 1.8rem;
+      font-weight: 900;
+      box-shadow: inset 0 0 0 1px var(--line);
+      transition: transform .12s ease, background .18s ease, color .18s ease;
+    }
+
+    .qty-btn.plus {
+      color: #fffaf0;
+      background: linear-gradient(145deg, var(--coffee), var(--gold));
+      box-shadow: 0 9px 20px rgba(121, 75, 37, 0.24);
+    }
+
+    .qty-btn:active {
+      transform: scale(.94);
+    }
+
+    .qty-count {
+      min-height: 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--gold-soft) 46%, transparent);
+      font-size: 1.5rem;
+      font-weight: 950;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      min-height: var(--tap);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 16px;
+      padding: 0 16px;
+      color: var(--text);
+      background: var(--panel-solid);
+      box-shadow: inset 0 0 0 1px var(--line);
+      font-weight: 900;
+      transition: transform .14s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .btn:active { transform: scale(.975); }
+
+    .btn-primary {
+      color: #fffaf0;
+      background: linear-gradient(145deg, var(--coffee-2), var(--coffee) 54%, var(--gold));
+      box-shadow: 0 12px 28px rgba(121, 75, 37, 0.25);
+    }
+
+    .btn-green {
+      color: color-mix(in srgb, var(--green) 22%, white);
+      background: var(--green);
+      box-shadow: 0 10px 22px rgba(40, 122, 82, 0.22);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .btn-ghost {
+      background: color-mix(in srgb, var(--panel-solid) 72%, transparent);
+    }
+
+    .btn-small {
+      min-height: 38px;
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: .86rem;
+    }
+
+    .btn-icon {
+      width: var(--tap);
+      min-width: var(--tap);
+      padding: 0;
+      font-size: 1.1rem;
+    }
+
+    .settings-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .install-note {
+      margin: 12px 0 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: var(--muted);
+      background: color-mix(in srgb, var(--panel-solid) 72%, transparent);
+      font-size: .86rem;
+      line-height: 1.42;
+    }
+
+    .toggle {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel-solid);
+      color: var(--text);
+      font-weight: 850;
+    }
+
+    .switch {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      padding: 3px;
+      background: color-mix(in srgb, var(--muted) 24%, transparent);
+      transition: background .2s ease;
+    }
+
+    .switch::before {
+      content: "";
+      display: block;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #fff;
+      transition: transform .2s ease;
+      box-shadow: 0 3px 8px rgba(0,0,0,.18);
+    }
+
+    .toggle.active .switch {
+      background: var(--green);
+    }
+
+    .toggle.active .switch::before {
+      transform: translateX(20px);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 130px auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 800;
+    }
+
+    .product-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .manage-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel-solid);
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+      max-height: 520px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel-solid);
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-time {
+      font-weight: 950;
+      font-size: 1.02rem;
+    }
+
+    .history-detail {
+      margin: 0;
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .history-total {
+      color: var(--coffee);
+      font-weight: 950;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      min-height: 130px;
+      border: 1px dashed var(--line);
+      border-radius: 18px;
+      color: var(--muted);
+      text-align: center;
+      padding: 18px;
+      background: color-mix(in srgb, var(--panel-solid) 52%, transparent);
+    }
+
+    .ranking-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .rank-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .rank-name {
+      min-width: 0;
+      font-weight: 850;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rank-count {
+      font-weight: 950;
+      color: var(--coffee);
+    }
+
+    .bar {
+      grid-column: 1 / -1;
+      height: 9px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--muted) 15%, transparent);
+      overflow: hidden;
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--coffee), var(--gold));
+      width: 0;
+      transition: width .35s ease;
+    }
+
+    .chart-wrap {
+      height: 240px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel-solid);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .closures-list {
+      display: grid;
+      gap: 10px;
+      max-height: 320px;
+      overflow: auto;
+    }
+
+    .closure-card {
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel-solid);
+    }
+
+    .closure-card strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .closure-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.48;
+      white-space: pre-line;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(86px + env(safe-area-inset-bottom));
+      z-index: 50;
+      width: min(420px, calc(100% - 28px));
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      color: #fff;
+      background: linear-gradient(145deg, #236b4a, #2c9361);
+      box-shadow: var(--shadow);
+      transition: transform .22s ease, opacity .22s ease;
+      font-weight: 850;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-dot {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+      flex: 0 0 auto;
+    }
+
+    .section {
+      scroll-margin-top: 96px;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .right-stack {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        padding-inline: 12px;
+      }
+
+      .topbar {
+        margin-inline: -12px;
+        padding-inline: 12px;
+      }
+
+      .topbar-inner {
+        align-items: flex-start;
+      }
+
+      .clock-card {
+        display: grid;
+        gap: 2px;
+        text-align: right;
+        font-size: .76rem;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+      }
+
+      .brand-subtitle {
+        display: none;
+      }
+
+      .products-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr auto;
+      }
+
+      .toolbar .btn-primary {
+        grid-column: 1 / -1;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .manage-item {
+        grid-template-columns: 1fr 102px;
+      }
+
+      .manage-item .btn {
+        min-height: 42px;
+      }
+
+      .action-row, .settings-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 961px) {
+      .mobile-tabs {
+        position: sticky;
+        top: 86px;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        margin-bottom: 18px;
+        grid-template-columns: repeat(4, minmax(130px, 1fr));
+        width: 100%;
+      }
+
+      .tab-button {
+        display: flex;
+        flex-direction: row;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">A</div>
+        <div>
+          <h1 class="brand-title">ARTELICIA</h1>
+          <p class="brand-subtitle">Feria de San Pedrito · POS offline</p>
+        </div>
+      </div>
+      <div class="clock-card" aria-live="polite">
+        <span id="todayLabel">--</span>
+        <span class="clock-time" id="timeLabel">--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <nav class="mobile-tabs" aria-label="Secciones principales">
+      <button class="tab-button active" data-scroll="#ventas"><span>□</span>Ventas</button>
+      <button class="tab-button" data-scroll="#historial"><span>≡</span>Historial</button>
+      <button class="tab-button" data-scroll="#resumen"><span>◒</span>Resumen</button>
+      <button class="tab-button" data-scroll="#productos"><span>＋</span>Productos</button>
+    </nav>
+
+    <div class="main-grid">
+      <div class="left-stack">
+        <section class="panel section" id="ventas">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Pantalla de Ventas</h2>
+              <p class="panel-kicker">Botones grandes para vender rápido en hora punta.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="summary-grid" aria-live="polite">
+              <article class="stat-card">
+                <p class="stat-label">Productos vendidos</p>
+                <p class="stat-value" id="cartUnits">0</p>
+                <p class="stat-note">unidades en esta venta</p>
+              </article>
+              <article class="stat-card">
+                <p class="stat-label">Ventas acumuladas</p>
+                <p class="stat-value" id="cartTotal">S/ 0.00</p>
+                <p class="stat-note">total del cliente actual</p>
+              </article>
+              <article class="stat-card">
+                <p class="stat-label">Ingreso del día</p>
+                <p class="stat-value" id="dayRevenue">S/ 0.00</p>
+                <p class="stat-note" id="dayUnitsMini">0 productos hoy</p>
+              </article>
+            </div>
+
+            <div class="toolbar" style="margin-top: 18px;">
+              <div class="search-wrap">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input id="productSearch" type="search" autocomplete="off" placeholder="Buscar producto">
+              </div>
+              <button class="btn btn-ghost btn-icon" id="clearCartBtn" title="Limpiar venta" aria-label="Limpiar venta">↺</button>
+              <button class="btn btn-primary" id="registerSaleBtn">Registrar Venta</button>
+            </div>
+
+            <div class="products-grid" id="productCards"></div>
+          </div>
+        </section>
+
+        <section class="panel section" id="productos">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Gestión de Productos</h2>
+              <p class="panel-kicker">Agrega, edita o elimina productos del menú.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <form class="form-grid" id="productForm">
+              <div class="field">
+                <label for="newName">Nombre del producto</label>
+                <input id="newName" type="text" autocomplete="off" placeholder="Ej. Pie de Limón" required>
+              </div>
+              <div class="field">
+                <label for="newPrice">Precio S/</label>
+                <input id="newPrice" type="number" min="0.1" step="0.1" placeholder="5.00" required>
+              </div>
+              <button class="btn btn-primary" type="submit">＋ Agregar Producto</button>
+            </form>
+            <div class="product-list" id="productList"></div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="right-stack">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Dashboard</h2>
+              <p class="panel-kicker">Caja en tiempo real</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="settings-row">
+              <button class="toggle" id="themeToggle" type="button">
+                <span>Modo oscuro</span><span class="switch" aria-hidden="true"></span>
+              </button>
+              <button class="toggle" id="soundToggle" type="button">
+                <span>Sonido</span><span class="switch" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-green" id="exportBtn">Exportar Excel</button>
+              <button class="btn btn-danger" id="closeDayBtn">Cerrar Día</button>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-primary" id="installBtn">Instalar App Android</button>
+              <button class="btn btn-danger" id="clearRecordsBtn">Borrar Registros</button>
+            </div>
+            <p class="install-note" id="installNote">Para Android: abre esta app en Chrome y usa “Instalar App”. Si el navegador no muestra instalación, usa el menú de Chrome → Agregar a pantalla principal.</p>
+          </div>
+        </section>
+
+        <section class="panel section" id="historial">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Historial</h2>
+              <p class="panel-kicker">Ventas registradas hoy</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="history-list" id="historyList"></div>
+          </div>
+        </section>
+
+        <section class="panel section" id="resumen">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Resumen Diario</h2>
+              <p class="panel-kicker">Ganancias y productos más vendidos</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="summary-grid" style="grid-template-columns: 1fr;">
+              <article class="stat-card">
+                <p class="stat-label">Producto más vendido</p>
+                <p class="stat-value" id="topProduct" style="font-size: 1.45rem;">Sin ventas</p>
+                <p class="stat-note" id="topProductNote">Registra la primera venta</p>
+              </article>
+            </div>
+            <div class="ranking-list" id="rankingList" style="margin-top: 16px;"></div>
+            <div class="chart-wrap" style="margin-top: 16px;">
+              <canvas id="salesChart" aria-label="Gráfico de ventas por producto"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Cierres de Caja</h2>
+              <p class="panel-kicker">Historial de cierres del día</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="closures-list" id="closuresList"></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot">✓</span>
+    <span id="toastText">Venta registrada</span>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "artelicia_pos_state_v1";
+      const BACKUP_KEY = "artelicia_pos_backups_v1";
+      const money = new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" });
+      const dateLong = new Intl.DateTimeFormat("es-PE", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+      const timeFmt = new Intl.DateTimeFormat("es-PE", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+      const dateKeyFmt = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" });
+      let deferredInstallPrompt = null;
+
+      const seedProducts = [
+        ["Empanada de Pollo", 5],
+        ["Empanada de Carne", 5],
+        ["Empanada Hawaiana", 5],
+        ["Torta de Chocolate", 8],
+        ["Tres Leches", 7],
+        ["Tiramisú", 8],
+        ["Pie de Limón", 7]
+      ].map(([name, price]) => ({ id: cryptoId(), name, price }));
+
+      let state = loadState();
+      let toastTimer = null;
+      let audioCtx = null;
+
+      const el = {
+        todayLabel: document.querySelector("#todayLabel"),
+        timeLabel: document.querySelector("#timeLabel"),
+        cartUnits: document.querySelector("#cartUnits"),
+        cartTotal: document.querySelector("#cartTotal"),
+        dayRevenue: document.querySelector("#dayRevenue"),
+        dayUnitsMini: document.querySelector("#dayUnitsMini"),
+        productSearch: document.querySelector("#productSearch"),
+        productCards: document.querySelector("#productCards"),
+        productForm: document.querySelector("#productForm"),
+        newName: document.querySelector("#newName"),
+        newPrice: document.querySelector("#newPrice"),
+        productList: document.querySelector("#productList"),
+        registerSaleBtn: document.querySelector("#registerSaleBtn"),
+        clearCartBtn: document.querySelector("#clearCartBtn"),
+        historyList: document.querySelector("#historyList"),
+        topProduct: document.querySelector("#topProduct"),
+        topProductNote: document.querySelector("#topProductNote"),
+        rankingList: document.querySelector("#rankingList"),
+        salesChart: document.querySelector("#salesChart"),
+        exportBtn: document.querySelector("#exportBtn"),
+        closeDayBtn: document.querySelector("#closeDayBtn"),
+        installBtn: document.querySelector("#installBtn"),
+        clearRecordsBtn: document.querySelector("#clearRecordsBtn"),
+        installNote: document.querySelector("#installNote"),
+        closuresList: document.querySelector("#closuresList"),
+        themeToggle: document.querySelector("#themeToggle"),
+        soundToggle: document.querySelector("#soundToggle"),
+        toast: document.querySelector("#toast"),
+        toastText: document.querySelector("#toastText")
+      };
+
+      init();
+
+      function init() {
+        document.documentElement.dataset.theme = state.settings.dark ? "dark" : "light";
+        bindEvents();
+        tickClock();
+        setInterval(tickClock, 1000);
+        render();
+        registerPwaShell();
+      }
+
+      function bindEvents() {
+        window.addEventListener("error", () => showToast("Se detectó un error. Recarga la app."));
+        window.addEventListener("unhandledrejection", () => showToast("No se pudo completar la acción."));
+        el.productSearch.addEventListener("input", renderProducts);
+        el.productForm.addEventListener("submit", addProduct);
+        el.registerSaleBtn.addEventListener("click", registerSale);
+        el.clearCartBtn.addEventListener("click", clearCart);
+        el.exportBtn.addEventListener("click", exportCsv);
+        el.closeDayBtn.addEventListener("click", closeDay);
+        el.installBtn.addEventListener("click", installApp);
+        el.clearRecordsBtn.addEventListener("click", clearAllRecords);
+        el.themeToggle.addEventListener("click", () => {
+          state.settings.dark = !state.settings.dark;
+          document.documentElement.dataset.theme = state.settings.dark ? "dark" : "light";
+          saveAndRender("Preferencia actualizada");
+        });
+        el.soundToggle.addEventListener("click", () => {
+          state.settings.sound = !state.settings.sound;
+          if (state.settings.sound) playSuccessSound(true);
+          saveAndRender("Preferencia actualizada");
+        });
+
+        document.querySelectorAll("[data-scroll]").forEach((button) => {
+          button.addEventListener("click", () => {
+            document.querySelector(button.dataset.scroll).scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+
+        window.addEventListener("scroll", highlightActiveTab, { passive: true });
+        window.addEventListener("resize", drawChart);
+        window.addEventListener("beforeinstallprompt", (event) => {
+          event.preventDefault();
+          deferredInstallPrompt = event;
+          el.installNote.textContent = "Listo para instalar en Android. Presiona “Instalar App Android”.";
+          el.installBtn.disabled = false;
+        });
+        window.addEventListener("appinstalled", () => {
+          deferredInstallPrompt = null;
+          showToast("ARTELICIA instalada");
+          el.installNote.textContent = "App instalada. Ya puedes abrirla desde la pantalla de inicio.";
+        });
+      }
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (saved && Array.isArray(saved.products) && Array.isArray(saved.sales)) {
+            return normalizeState(saved);
+          }
+        } catch (error) {
+          console.warn("No se pudo cargar el estado guardado", error);
+        }
+        return normalizeState({
+          products: seedProducts,
+          cart: {},
+          sales: [],
+          closures: [],
+          settings: { dark: false, sound: false }
+        });
+      }
+
+      function normalizeState(value) {
+        const products = (value.products || []).map((product) => ({
+          id: product.id || cryptoId(),
+          name: String(product.name || "").trim(),
+          price: Number(product.price) || 0
+        })).filter((product) => product.name && product.price > 0);
+
+        return {
+          products: products.length ? products : seedProducts,
+          cart: value.cart && typeof value.cart === "object" ? value.cart : {},
+          sales: Array.isArray(value.sales) ? value.sales : [],
+          closures: Array.isArray(value.closures) ? value.closures : [],
+          settings: {
+            dark: Boolean(value.settings && value.settings.dark),
+            sound: Boolean(value.settings && value.settings.sound)
+          }
+        };
+      }
+
+      function saveState(makeBackup = false) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (!makeBackup) return;
+          const backups = JSON.parse(localStorage.getItem(BACKUP_KEY) || "[]");
+          backups.unshift({ savedAt: new Date().toISOString(), state });
+          localStorage.setItem(BACKUP_KEY, JSON.stringify(backups.slice(0, 10)));
+        } catch (error) {
+          console.warn("No se pudo guardar en LocalStorage", error);
+          showToast("No se pudo guardar. Revisa espacio del navegador.");
+        }
+      }
+
+      function saveAndRender(message) {
+        saveState(true);
+        render();
+        if (message) showToast(message);
+      }
+
+      function render() {
+        renderToggles();
+        renderProducts();
+        renderProductManager();
+        renderHistory();
+        renderSummary();
+        renderClosures();
+      }
+
+      function tickClock() {
+        const now = new Date();
+        el.todayLabel.textContent = capitalize(dateLong.format(now));
+        el.timeLabel.textContent = timeFmt.format(now);
+      }
+
+      function renderToggles() {
+        el.themeToggle.classList.toggle("active", state.settings.dark);
+        el.soundToggle.classList.toggle("active", state.settings.sound);
+      }
+
+      function renderProducts() {
+        const query = el.productSearch.value.trim().toLowerCase();
+        const products = state.products.filter((product) => product.name.toLowerCase().includes(query));
+        el.productCards.innerHTML = products.length ? products.map(productCardTemplate).join("") : emptyTemplate("No hay productos con ese nombre.");
+        el.productCards.querySelectorAll("[data-plus]").forEach((button) => {
+          button.addEventListener("click", () => changeQty(button.dataset.plus, 1));
+        });
+        el.productCards.querySelectorAll("[data-minus]").forEach((button) => {
+          button.addEventListener("click", () => changeQty(button.dataset.minus, -1));
+        });
+        renderCartSummary();
+      }
+
+      function productCardTemplate(product) {
+        const qty = Number(state.cart[product.id] || 0);
+        return `
+          <article class="product-card ${qty ? "has-qty" : ""}">
+            <div>
+              <h3 class="product-name">${escapeHtml(product.name)}</h3>
+              <p class="product-price">${money.format(product.price)}</p>
+            </div>
+            <div class="qty-row" aria-label="Cantidad vendida de ${escapeHtml(product.name)}">
+              <button class="qty-btn" data-minus="${product.id}" aria-label="Restar ${escapeHtml(product.name)}">−</button>
+              <div class="qty-count">${qty}</div>
+              <button class="qty-btn plus" data-plus="${product.id}" aria-label="Sumar ${escapeHtml(product.name)}">+</button>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderCartSummary() {
+        const summary = getCartSummary();
+        const day = getDaySummary();
+        el.cartUnits.textContent = summary.units;
+        el.cartTotal.textContent = money.format(summary.total);
+        el.dayRevenue.textContent = money.format(day.total);
+        el.dayUnitsMini.textContent = `${day.units} producto${day.units === 1 ? "" : "s"} hoy`;
+      }
+
+      function renderProductManager() {
+        el.productList.innerHTML = state.products.length ? state.products.map((product) => `
+          <div class="manage-item">
+            <input value="${escapeAttr(product.name)}" aria-label="Nombre de ${escapeAttr(product.name)}" data-edit-name="${product.id}">
+            <input value="${product.price.toFixed(2)}" type="number" min="0.1" step="0.1" aria-label="Precio de ${escapeAttr(product.name)}" data-edit-price="${product.id}">
+            <button class="btn btn-small" data-save-product="${product.id}">Guardar</button>
+            <button class="btn btn-small btn-danger" data-delete-product="${product.id}">Eliminar</button>
+          </div>
+        `).join("") : emptyTemplate("Agrega tu primer producto.");
+
+        el.productList.querySelectorAll("[data-save-product]").forEach((button) => {
+          button.addEventListener("click", () => saveProductEdit(button.dataset.saveProduct));
+        });
+        el.productList.querySelectorAll("[data-delete-product]").forEach((button) => {
+          button.addEventListener("click", () => deleteProduct(button.dataset.deleteProduct));
+        });
+      }
+
+      function renderHistory() {
+        const todaySales = getTodaySales().slice().reverse();
+        el.historyList.innerHTML = todaySales.length ? todaySales.map((sale) => `
+          <article class="history-item">
+            <div class="history-top">
+              <span class="history-time">${escapeHtml(sale.time)}</span>
+              <button class="btn btn-small btn-danger" data-delete-sale="${sale.id}">Eliminar</button>
+            </div>
+            <p class="history-detail">${sale.items.map((item) => `${item.qty} ${escapeHtml(item.name)}`).join("\n")}</p>
+            <strong class="history-total">Total: ${money.format(sale.total)}</strong>
+          </article>
+        `).join("") : emptyTemplate("Aún no hay ventas registradas hoy.");
+
+        el.historyList.querySelectorAll("[data-delete-sale]").forEach((button) => {
+          button.addEventListener("click", () => deleteSale(button.dataset.deleteSale));
+        });
+      }
+
+      function renderSummary() {
+        const day = getDaySummary();
+        const ranking = getRanking(day.sales);
+        const top = ranking[0];
+
+        el.topProduct.textContent = top ? top.name : "Sin ventas";
+        el.topProductNote.textContent = top ? `${top.qty} unidad${top.qty === 1 ? "" : "es"} vendida${top.qty === 1 ? "" : "s"}` : "Registra la primera venta";
+
+        el.rankingList.innerHTML = ranking.length ? ranking.map((item) => `
+          <div class="rank-item">
+            <span class="rank-name">${escapeHtml(item.name)}</span>
+            <span class="rank-count">${item.qty}</span>
+            <div class="bar"><span style="width:${ranking[0].qty ? (item.qty / ranking[0].qty) * 100 : 0}%"></span></div>
+          </div>
+        `).join("") : emptyTemplate("El ranking aparecerá con las ventas del día.");
+
+        drawChart();
+      }
+
+      function renderClosures() {
+        el.closuresList.innerHTML = state.closures.length ? state.closures.slice().reverse().map((closure) => `
+          <article class="closure-card">
+            <strong>${escapeHtml(closure.dateLabel)} · ${escapeHtml(closure.time)}</strong>
+            <p>Total vendido: ${money.format(closure.total)}
+Productos vendidos: ${closure.units}
+${closure.ranking.map((item, index) => `${index + 1}. ${item.name}: ${item.qty}`).join("\n") || "Sin ranking"}</p>
+          </article>
+        `).join("") : emptyTemplate("Aquí se guardarán los cierres de caja.");
+      }
+
+      function addProduct(event) {
+        event.preventDefault();
+        const name = el.newName.value.trim();
+        const price = Number(el.newPrice.value);
+        if (!name || !Number.isFinite(price) || price <= 0) {
+          showToast("Completa un nombre y precio válido");
+          return;
+        }
+        state.products.push({ id: cryptoId(), name, price });
+        el.productForm.reset();
+        el.newName.focus();
+        saveAndRender("Producto agregado");
+      }
+
+      function saveProductEdit(id) {
+        const item = state.products.find((product) => product.id === id);
+        if (!item) return;
+        const name = document.querySelector(`[data-edit-name="${cssEscape(id)}"]`).value.trim();
+        const price = Number(document.querySelector(`[data-edit-price="${cssEscape(id)}"]`).value);
+        if (!name || !Number.isFinite(price) || price <= 0) {
+          showToast("Revisa el nombre o precio");
+          return;
+        }
+        item.name = name;
+        item.price = price;
+        saveAndRender("Producto actualizado");
+      }
+
+      function deleteProduct(id) {
+        const product = state.products.find((item) => item.id === id);
+        if (!product) return;
+        if (!confirm(`¿Eliminar "${product.name}"? Esta acción no borra ventas ya registradas.`)) return;
+        state.products = state.products.filter((item) => item.id !== id);
+        delete state.cart[id];
+        saveAndRender("Producto eliminado");
+      }
+
+      function changeQty(id, delta) {
+        const current = Number(state.cart[id] || 0);
+        const next = Math.max(0, current + delta);
+        if (next) state.cart[id] = next;
+        else delete state.cart[id];
+        saveState();
+        renderProducts();
+      }
+
+      function clearCart() {
+        if (!Object.keys(state.cart).length) return;
+        state.cart = {};
+        saveAndRender("Venta actual limpiada");
+      }
+
+      function registerSale() {
+        const summary = getCartSummary();
+        if (!summary.units) {
+          showToast("Selecciona al menos un producto");
+          return;
+        }
+
+        const now = new Date();
+        state.sales.push({
+          id: cryptoId(),
+          iso: now.toISOString(),
+          dateKey: dateKeyFmt.format(now),
+          dateLabel: capitalize(dateLong.format(now)),
+          time: timeFmt.format(now),
+          items: summary.items,
+          total: summary.total
+        });
+        state.cart = {};
+        saveAndRender("Venta registrada con éxito");
+        playSuccessSound();
+      }
+
+      function deleteSale(id) {
+        if (!confirm("¿Eliminar esta venta del historial?")) return;
+        state.sales = state.sales.filter((sale) => sale.id !== id);
+        saveAndRender("Venta eliminada");
+      }
+
+      function closeDay() {
+        const day = getDaySummary();
+        if (!day.sales.length) {
+          showToast("No hay ventas para cerrar");
+          return;
+        }
+        if (!confirm(`¿Cerrar el día con ${day.units} productos y ${money.format(day.total)} vendidos?`)) return;
+        const now = new Date();
+        state.closures.push({
+          id: cryptoId(),
+          iso: now.toISOString(),
+          dateKey: dateKeyFmt.format(now),
+          dateLabel: capitalize(dateLong.format(now)),
+          time: timeFmt.format(now),
+          total: day.total,
+          units: day.units,
+          ranking: getRanking(day.sales)
+        });
+        saveAndRender("Cierre de caja guardado");
+      }
+
+      function clearAllRecords() {
+        const salesCount = state.sales.length;
+        const closuresCount = state.closures.length;
+        const cartUnits = getCartSummary().units;
+
+        if (!salesCount && !closuresCount && !cartUnits) {
+          showToast("La caja ya está limpia");
+          return;
+        }
+
+        const ok = confirm(
+          `¿Borrar todos los registros de prueba?\n\n` +
+          `Se eliminarán:\n` +
+          `- ${salesCount} venta(s)\n` +
+          `- ${closuresCount} cierre(s) de caja\n` +
+          `- ${cartUnits} producto(s) seleccionados en la venta actual\n\n` +
+          `Tus productos y precios se conservarán.`
+        );
+        if (!ok) return;
+
+        state.sales = [];
+        state.closures = [];
+        state.cart = {};
+        localStorage.removeItem(BACKUP_KEY);
+        saveAndRender("Registros borrados. Caja limpia");
+      }
+
+      async function installApp() {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice.outcome === "accepted") {
+            showToast("Instalando ARTELICIA");
+          } else {
+            showToast("Instalación cancelada");
+          }
+          return;
+        }
+
+        downloadHtmlCopy();
+        el.installNote.textContent = "Se descargó una copia HTML. En Android, para instalar como app real abre ARTELICIA desde Chrome usando HTTPS o un servidor local y toca “Agregar a pantalla principal”.";
+        showToast("Copia HTML descargada");
+      }
+
+      function downloadHtmlCopy() {
+        const html = "<!doctype html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ARTELICIA-POS.html";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function exportCsv() {
+        const rows = [["Fecha", "Hora", "Producto", "Cantidad", "Precio", "Total"]];
+        state.sales.forEach((sale) => {
+          sale.items.forEach((item) => {
+            rows.push([sale.dateLabel, sale.time, item.name, item.qty, item.price.toFixed(2), item.total.toFixed(2)]);
+          });
+        });
+        const csv = rows.map((row) => row.map(csvCell).join(";")).join("\n");
+        const filename = `ARTELICIA_ventas_${dateKeyFmt.format(new Date())}.csv`;
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveCsv === "function") {
+          window.AndroidBridge.saveCsv(filename, "\ufeff" + csv);
+          showToast("CSV guardado en Descargas");
+          return;
+        }
+
+        const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("CSV listo para Excel");
+      }
+
+      function getCartSummary() {
+        const items = Object.entries(state.cart).map(([id, qty]) => {
+          const product = state.products.find((item) => item.id === id);
+          if (!product || !qty) return null;
+          return {
+            productId: product.id,
+            name: product.name,
+            price: product.price,
+            qty: Number(qty),
+            total: product.price * Number(qty)
+          };
+        }).filter(Boolean);
+        return {
+          items,
+          units: items.reduce((sum, item) => sum + item.qty, 0),
+          total: items.reduce((sum, item) => sum + item.total, 0)
+        };
+      }
+
+      function getTodaySales() {
+        const today = dateKeyFmt.format(new Date());
+        return state.sales.filter((sale) => sale.dateKey === today);
+      }
+
+      function getDaySummary() {
+        const sales = getTodaySales();
+        return {
+          sales,
+          units: sales.reduce((sum, sale) => sum + sale.items.reduce((itemSum, item) => itemSum + item.qty, 0), 0),
+          total: sales.reduce((sum, sale) => sum + sale.total, 0)
+        };
+      }
+
+      function getRanking(sales) {
+        const map = new Map();
+        sales.forEach((sale) => {
+          sale.items.forEach((item) => {
+            const current = map.get(item.name) || { name: item.name, qty: 0, total: 0 };
+            current.qty += item.qty;
+            current.total += item.total;
+            map.set(item.name, current);
+          });
+        });
+        return Array.from(map.values()).sort((a, b) => b.qty - a.qty || b.total - a.total || a.name.localeCompare(b.name));
+      }
+
+      function drawChart() {
+        const canvas = el.salesChart;
+        const ctx = canvas.getContext("2d");
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        const ranking = getRanking(getTodaySales()).slice(0, 7);
+        const styles = getComputedStyle(document.documentElement);
+        const text = styles.getPropertyValue("--text").trim();
+        const muted = styles.getPropertyValue("--muted").trim();
+        const coffee = styles.getPropertyValue("--coffee").trim();
+        const gold = styles.getPropertyValue("--gold").trim();
+        const line = styles.getPropertyValue("--line").trim();
+
+        ctx.fillStyle = text;
+        ctx.font = "800 13px system-ui, sans-serif";
+
+        if (!ranking.length) {
+          ctx.fillStyle = muted;
+          ctx.textAlign = "center";
+          ctx.fillText("El gráfico aparecerá al registrar ventas", rect.width / 2, rect.height / 2);
+          return;
+        }
+
+        const pad = 28;
+        const chartW = rect.width - pad * 2;
+        const chartH = rect.height - 48;
+        const max = Math.max(...ranking.map((item) => item.qty));
+        const barGap = 10;
+        const barW = chartW / ranking.length - barGap;
+
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 3; i++) {
+          const y = pad + (chartH / 3) * i;
+          ctx.beginPath();
+          ctx.moveTo(pad, y);
+          ctx.lineTo(rect.width - pad, y);
+          ctx.stroke();
+        }
+
+        ranking.forEach((item, index) => {
+          const x = pad + index * (barW + barGap);
+          const h = Math.max(8, (item.qty / max) * (chartH - 12));
+          const y = pad + chartH - h;
+          const gradient = ctx.createLinearGradient(0, y, 0, y + h);
+          gradient.addColorStop(0, gold);
+          gradient.addColorStop(1, coffee);
+          roundRect(ctx, x, y, barW, h, 9);
+          ctx.fillStyle = gradient;
+          ctx.fill();
+
+          ctx.fillStyle = text;
+          ctx.textAlign = "center";
+          ctx.font = "900 13px system-ui, sans-serif";
+          ctx.fillText(item.qty, x + barW / 2, y - 7);
+
+          ctx.fillStyle = muted;
+          ctx.font = "800 10px system-ui, sans-serif";
+          const label = item.name.length > 10 ? item.name.slice(0, 9) + "…" : item.name;
+          ctx.fillText(label, x + barW / 2, rect.height - 12);
+        });
+      }
+
+      function roundRect(ctx, x, y, width, height, radius) {
+        const r = Math.min(radius, width / 2, height / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + width, y, x + width, y + height, r);
+        ctx.arcTo(x + width, y + height, x, y + height, r);
+        ctx.arcTo(x, y + height, x, y, r);
+        ctx.arcTo(x, y, x + width, y, r);
+        ctx.closePath();
+      }
+
+      function playSuccessSound(force = false) {
+        if (!state.settings.sound && !force) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const now = audioCtx.currentTime;
+          [660, 880].forEach((freq, index) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.value = freq;
+            osc.type = "sine";
+            gain.gain.setValueAtTime(0.0001, now + index * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + index * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.08 + 0.16);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(now + index * 0.08);
+            osc.stop(now + index * 0.08 + 0.18);
+          });
+        } catch (error) {
+          console.warn("Sonido no disponible", error);
+        }
+      }
+
+      function showToast(message) {
+        el.toastText.textContent = message;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 1900);
+      }
+
+      function highlightActiveTab() {
+        const sections = Array.from(document.querySelectorAll(".section"));
+        const current = sections.reduce((best, section) => {
+          const top = Math.abs(section.getBoundingClientRect().top - 110);
+          return !best || top < best.distance ? { id: section.id, distance: top } : best;
+        }, null);
+        if (!current) return;
+        document.querySelectorAll(".tab-button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.scroll === `#${current.id}`);
+        });
+      }
+
+      function registerPwaShell() {
+        if (location.protocol === "file:") {
+          el.installNote.textContent = "Abierta como archivo local: funciona offline. Para instalarla como app en Android, súbela a HTTPS o ábrela desde un servidor local y usa Chrome → Agregar a pantalla principal.";
+        }
+
+        const manifest = {
+          name: "ARTELICIA POS",
+          short_name: "ARTELICIA",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#fbfaf7",
+          theme_color: "#8a5a2b",
+          icons: [{
+            src: iconDataUrl(),
+            sizes: "192x192",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }]
+        };
+        const manifestUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+
+        if ("serviceWorker" in navigator && location.protocol !== "file:") {
+          const sw = `
+            const CACHE = "artelicia-single-file-v1";
+            self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(["./"]))));
+            self.addEventListener("fetch", event => event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request))));
+          `;
+          const swUrl = URL.createObjectURL(new Blob([sw], { type: "text/javascript" }));
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      }
+
+      function iconDataUrl() {
+        return "data:image/svg+xml," + encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+            <rect width="192" height="192" rx="42" fill="#7a4b25"/>
+            <circle cx="140" cy="52" r="28" fill="#c79a3b" opacity=".9"/>
+            <text x="96" y="119" text-anchor="middle" font-family="Georgia,serif" font-size="82" font-weight="700" fill="#fff7ed">A</text>
+          </svg>
+        `);
+      }
+
+      function cryptoId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return `id_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+      }
+
+      function cssEscape(value) {
+        return window.CSS && CSS.escape ? CSS.escape(value) : String(value).replace(/"/g, '\\"');
+      }
+
+      function csvCell(value) {
+        const text = String(value ?? "");
+        return /[;"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        })[char]);
+      }
+
+      function escapeAttr(value) {
+        return escapeHtml(value).replace(/`/g, "&#096;");
+      }
+
+      function emptyTemplate(message) {
+        return `<div class="empty">${escapeHtml(message)}</div>`;
+      }
+
+      function capitalize(text) {
+        return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+      }
+    })();
+  </script>
+</body>
+</html>

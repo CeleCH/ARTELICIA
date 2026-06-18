@@ -1,0 +1,7 @@
+.idea/
+android-sdk/
+android-apk/build/
+android-apk/app/build/
+.gradle/
+local.properties
+*.log
